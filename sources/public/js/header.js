@@ -1,35 +1,96 @@
-const btn = document.getElementById("btn-drop");
-const dropdown = document.getElementById("drop");
+const burger     = document.getElementById('burger');
+const mobileMenu = document.querySelector('.mobile.dropdown.drop'); // guest or user
 
-const btnLang = document.getElementById("btn-lang");
-const langDrop = document.getElementById("drop-lang");
+// ---- Close all dropdowns ----
+function closeAll()
+{
+    document.querySelectorAll('.dropdown.show').forEach(d => d.classList.remove('show'));
+    burger?.classList.remove('open');
+    mobileMenu?.classList.remove('show');
+}
 
-const toggleDrop = (e) =>
+// ---- Clicks inside dropdown do not close the menu ----
+mobileMenu?.addEventListener('click', (e) => {
+    e.stopPropagation();
+});
+
+// ---- Burger (mobile menu) ----
+burger?.addEventListener('click', (e) =>
 {
     e.stopPropagation();
-    btn.classList.toggle("active"); // Only works offline (no auth)
-    dropdown.classList.toggle("hidden");
-};
-
-const toggleLang = (e) =>
-{
-    e.stopPropagation();
-    langDrop.classList.toggle("hidden");
-};
-
-const closeMenus = (e) =>
-{
-
-    if (!e.target.closest("#btn-drop") && !e.target.closest("#drop"))
-    {
-        btn.classList.remove("active");
-        dropdown.classList.add("hidden");
-    }
     
-    if (!e.target.closest("#btn-lang") && !e.target.closest("#drop-lang"))
-        langDrop.classList.add("hidden");
-};
+    const opening = !mobileMenu.classList.contains('show');
+    
+    closeAll();
+    
+    if (opening)
+    {
+        mobileMenu.classList.add('show');
+        burger.classList.add('open');
+    }
+});
 
-btn.addEventListener("click", (e) => toggleDrop(e));
-btnLang.addEventListener("click", (e) => toggleLang(e));
-document.addEventListener("click", (e) => closeMenus(e));
+// ---- PC Dropdowns ----
+// Get all buttons of .nav-pc where nextElementSibling is .dropdown
+document.querySelectorAll('.nav-pc button.nav-item').forEach(btn =>
+{
+    const drop = btn.nextElementSibling;
+    if (!drop?.classList.contains('dropdown')) return;
+
+    btn.addEventListener('click', (e) =>
+    {
+        e.stopPropagation();
+        const wasOpen = drop.classList.contains('show');
+
+        // Close dropdowns
+        document.querySelectorAll('.dropdown.show').forEach(d =>
+        {
+            if (!d.contains(btn)) d.classList.remove('show');
+        });
+
+        if (!wasOpen) drop.classList.add('show');
+    });
+});
+
+// ---- Click outside → close all ----
+document.addEventListener('click', closeAll);
+
+// ---- Logout ----
+const logoutForm = document.getElementById('logout-form') || document.querySelector('form[action="/api/logout.php"]');
+logoutForm?.addEventListener('submit', async (e) =>
+{
+    e.preventDefault();
+
+    const submitBtn = logoutForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try
+    {
+        const response = await fetch(logoutForm.action,
+        {
+            method: logoutForm.method || 'POST',
+            headers:
+            {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+
+        const data = await response.json();
+
+        if (data && data.redirect)
+        {
+            window.location.href = data.redirect;
+            return;
+        }
+
+        window.location.href = logoutForm.dataset.redirect || '/';
+    }
+    catch (error)
+    {
+        window.location.href = logoutForm.dataset.redirect || '/';
+    }
+    finally
+    {
+        if (submitBtn) submitBtn.disabled = false;
+    }
+});

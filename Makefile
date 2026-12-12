@@ -1,68 +1,53 @@
-# --- Configuración ---
-PROJECT_NAME = camagru
-DC           = docker compose -f sources/docker-compose.yml
-OPEN         = open # Cambiar a xdg-open en Linux si es necesario
+NAME = camagru
 
+all: up
 
-# --- Colores para el Help ---
-GREEN  = \033[0;32m
-RESET  = \033[0m
-YELLOW = \033[0;33m
+up:
+	@chmod +w ./sources/app/Controllers/Main
+	@echo "Starting $(NAME) environment..."
+	docker-compose up -d --build
 
+down:
+	@echo "Stopping $(NAME) containers..."
+	docker-compose down
 
-# --- Reglas Principales ---
-all: build up ## Construye y levanta los contenedores
+restart:
+	@echo "Restarting $(NAME) containers..."
+	docker-compose restart
 
-up: ## Levanta los contenedores en segundo plano
-	$(DC) up -d
+status:
+	docker-compose ps
 
-down: ## Detiene los contenedores
-	$(DC) down
+logs:
+	docker-compose logs -f
 
-restart: ## Reinicia los servicios (down + up)
-	$(DC) down
-	$(DC) up -d
+clean: down
+	@echo "Cleaning dangling containers and networks for $(NAME)..."
+	docker system prune -f
 
-build: ## Construye las imágenes sin usar la caché
-	$(DC) build --no-cache
+fclean: clean
+	@echo "Removing physical volumes for $(NAME) (Deletes Database!)..."
+	docker-compose down -v
+	docker volume rm $$(docker volume ls -q) 2>/dev/null || true
 
-re: clean build up ## Borrado total y reinstalación completa
-	@echo "$(YELLOW)Esperando a que los servicios estén listos...$(RESET)"
-	@sleep 8
-	$(MAKE) seed
-	@echo "$(GREEN)Todo listo. Abriendo navegador...$(RESET)"
-	$(MAKE) open
+re: fclean all
 
+chrome:
+	@echo "Opening Camagru in Google Chrome..."
+	@open -a "Google Chrome" http://camagru.42barcelona || open http://localhost:8081
 
-# --- Utilidades y Debug ---
-logs: ## Muestra los logs en tiempo real
-	$(DC) logs -f
+fire:
+	@echo "Opening Camagru in Firefox..."
+	@open -a "Firefox" http://camagru.42barcelona || open http://localhost:8081
 
-bash: ## Accede a la terminal del contenedor web
-	$(DC) exec web bash
+open:
+	@echo "Opening Camagru..."
+	@open -a "Google Chrome" http://camagru.42barcelona 2>/dev/null || \
+	 open -a "Firefox" http://camagru.42barcelona 2>/dev/null || \
+	 open http://camagru.42barcelona
 
-ps: ## Lista el estado de los contenedores
-	$(DC) ps
+db:
+	@echo "Opening phpMyAdmin..."
+	@open -a "Google Chrome" http://localhost:8080 2>/dev/null || open http://localhost:8080
 
-
-# --- Automatización ---
-open: ## Abre la aplicación en el navegador
-	$(OPEN) http://localhost:8080
-
-bbdd: ## Abre el gestor de base de datos (puerto 5050)
-	$(OPEN) http://localhost:5050
-
-seed: ## Ejecuta el script de población de la base de datos
-	$(DC) exec web php ./database/seed.php
-
-
-# --- Limpieza ---
-clean: ## Elimina contenedores, volúmenes, imágenes y huérfanos
-	$(DC) down -v --rmi all --remove-orphans
-
-# --- Ayuda ---
-help: ## Muestra esta ayuda
-	@echo "$(GREEN)Comandos disponibles para $(PROJECT_NAME):$(RESET)"
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  $(YELLOW)%-15s$(RESET) %s\n", $$1, $$2}'
-
-.PHONY: all down up restart logs build bash ps open bbdd seed clean re help
+.PHONY: all up down restart status logs clean fclean re chrome fire open db

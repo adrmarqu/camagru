@@ -1,171 +1,709 @@
-/* Container with all photos */
-.gallery-container
-{
-    flex-wrap: wrap;
-    gap: 20px;
+/* ==========================================================================
+   CAMAGRU GALLERY STYLES
+   ========================================================================== */
 
+#gallery-container
+{
     max-width: 1200px;
-    margin: 0 auto;
-}
-
-/* Username owner of the image */
-.element-user
-{
-    margin: 5px;
-    font-weight: bold;
-}
-
-/* Image */
-.element-image
-{
-    border: 1px solid black;
     width: 100%;
+    margin: 0 auto;
+    padding: var(--space-md) var(--space-lg) var(--space-xl);
+    box-sizing: border-box;
 }
 
-/* Container with the likes and comment buttons */
-.element-btn-container
+.gallery-header
 {
-    border: 1px solid black;
+    margin-bottom: var(--space-lg);
+    text-align: center;
 }
 
-/* Button with a image and a span */
-.element-icon-btn
+.gallery-header h1
 {
-    gap: 5px;
-    padding: 3px 10px;
-
-    cursor: pointer;
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    color: var(--text-title);
+    letter-spacing: -0.02em;
 }
 
-/* Icon of likes and comments selected */
-.element-icon.selected
+.gallery-header hr
 {
-    filter: grayscale(100%) brightness(0);
+    border: 0;
+    height: 1px;
+    background-color: var(--border-color);
+    margin: var(--space-sm) auto var(--space-md);
+    max-width: 120px;
 }
 
-/* Container of comments */
-.comments-container
+/* ==========================================================================
+   GALLERY GRID / FEED (Responsive 3 / 2 / 1 columns)
+   ========================================================================== */
+.gallery-grid
 {
-    display: none;
-}
-.comments-container.show
-{
-    display: block;
-}
-
-/* Button x container */
-.btn-x-container
-{
-    margin-top: 5px;
-    margin-right: 5px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
 }
 
-/* Button X */
-.btn-x
+/* ==========================================================================
+   GALLERY CARD
+   ========================================================================== */
+.gallery-card
 {
-    font-weight: bold;
-    border: none;
+    padding: 0 !important;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    transition: var(--theme-transition), box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.gallery-card:hover
+{
+    box-shadow: var(--shadow-md);
+}
+
+/* Card Header */
+.gallery-card-header
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    transition: var(--theme-transition);
+}
+
+.gallery-card-header .user-info
+{
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.user-avatar-placeholder
+{
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--btn-primary), #818cf8);
+    color: #ffffff;
+    font-weight: var(--weight-bold);
+    font-size: var(--text-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    box-shadow: var(--shadow-sm);
+}
+
+.user-name
+{
+    font-weight: var(--weight-semibold);
+    color: var(--text-title);
+    font-size: var(--text-sm);
+}
+
+.post-date
+{
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+}
+
+.header-meta
+{
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.btn-del-photo
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
     background: transparent;
+    color: var(--text-muted);
     cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    padding: 0;
 }
 
-/* All comments container */
-.comments-list
+.btn-del-photo:hover
 {
-    gap: 15px;
-    margin: 0 5px 20px 5px;
+    background-color: rgba(239, 68, 68, 0.12);
+    color: var(--btn-danger);
+    border-color: rgba(239, 68, 68, 0.3);
+    transform: scale(1.1);
 }
 
-/* Comment -> user + date */
-.comment-title
+.gallery-card.fade-out
 {
-    font-weight: bold;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-/* Comment -> text */
-.comment-text
+/* Image Wrapper */
+.gallery-image-wrapper
 {
-    margin-top: 5px;
-    margin-left: 10px;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background-color: #00000005;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-/* Container with the input and the button send */
-.upload-container
+.gallery-img
 {
-    border: 1px solid black;
-    padding: 5px;
-}
-
-/* Input where you can write your comment */
-.upload-text
-{
-    width: 80%;
-    height: 30px;
-    
-    padding: 5px;
-    font-size: 17px;
-
-    border: 2px solid black;
-}
-
-/* Button to send a comment */
-.upload-btn
-{
-    width: 15%;
-    height: 30px;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
     cursor: pointer;
-    border: none;
+    user-select: none;
+    transition: transform 0.3s ease;
 }
 
-/* Container of index */
-.index-container
+.gallery-img:active
 {
-    height: 30px;
-    margin: auto;
-
-    margin-top: 20px;
-    gap: 10px;
-
+    transform: scale(0.99);
 }
 
-/* hr of indexs */
-.index-container hr
+/* Double-click Heart Overlay */
+.heart-pulse-overlay
 {
-    height: 25px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-size: 5rem;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+    z-index: 10;
 }
 
-/* Indexs */
-.index-container a
+.heart-pulse-overlay.animate
 {
-    text-decoration: none;
-    color: black;
+    animation: heartPulse 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
-/* Container of every image */
-/* Mobile */
-.gallery-element
+@keyframes heartPulse
 {
-    border: 2px solid black;
-    flex: 1 1 calc(100% - 20px);
-    max-width: calc(100% - 20px);
-}
-
-/* Tablet */
-@media (min-width: 480px) and (max-width: 767px)
-{
-    .gallery-element
+    0%
     {
-        flex: 1 1 calc(50% - 20px);
-        max-width: calc(50% - 20px);
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+    }
+    40%
+    {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 0.95;
+    }
+    70%
+    {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.9;
+    }
+    100%
+    {
+        transform: translate(-50%, -50%) scale(1.4);
+        opacity: 0;
     }
 }
 
-/* PC */
-@media (min-width: 768px)
+/* Card Actions */
+.gallery-card-actions
 {
-    .gallery-element
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-lg) var(--space-xs);
+}
+
+.action-btn
+{
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 0.4rem 0.75rem;
+    background-color: var(--bg-surface-hover);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    font-family: var(--font-main);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: var(--text-subtitle);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
+}
+
+.action-btn:hover
+{
+    background-color: var(--border-color);
+    transform: translateY(-1px);
+}
+
+.action-btn:active
+{
+    transform: translateY(0);
+}
+
+.btn-like.liked
+{
+    color: #e11d48;
+    border-color: rgba(225, 29, 72, 0.3);
+    background-color: rgba(225, 29, 72, 0.08);
+}
+
+.heart-icon,
+.comment-icon
+{
+    font-size: 1.1rem;
+    line-height: 1;
+    display: inline-block;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.btn-like:active .heart-icon
+{
+    transform: scale(1.35);
+}
+
+/* ==========================================================================
+   COMMENTS SECTION
+   ========================================================================== */
+.gallery-comments-section
+{
+    padding: var(--space-xs) var(--space-lg) var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.comments-list
+{
+    max-height: 160px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding-right: var(--space-xs);
+}
+
+/* Custom Scrollbar for Comments */
+.comments-list::-webkit-scrollbar
+{
+    width: 4px;
+}
+
+.comments-list::-webkit-scrollbar-track
+{
+    background: transparent;
+}
+
+.comments-list::-webkit-scrollbar-thumb
+{
+    background: var(--border-color);
+    border-radius: var(--radius-full);
+}
+
+.comment-item
+{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    word-break: break-word;
+    color: var(--text-body);
+    padding: 0.2rem 0;
+    animation: fadeInComment 0.3s ease;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.comment-item.fade-out
+{
+    opacity: 0;
+    transform: translateX(10px);
+}
+
+.comment-content
+{
+    flex: 1;
+    min-width: 0;
+}
+
+@keyframes fadeInComment
+{
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.comment-user
+{
+    color: var(--text-title);
+    font-weight: var(--weight-semibold);
+    margin-right: var(--space-xs);
+}
+
+.comment-text
+{
+    color: var(--text-body);
+}
+
+/* Delete Comment Button */
+.btn-del-comment
+{
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+    border-radius: var(--radius-sm);
+    opacity: 0.6;
+    transition: color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+    flex-shrink: 0;
+}
+
+.comment-item:hover .btn-del-comment
+{
+    opacity: 1;
+}
+
+.btn-del-comment:hover
+{
+    color: var(--btn-danger);
+    transform: scale(1.2);
+    opacity: 1;
+}
+
+.no-comments-msg
+{
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 0.25rem 0;
+    margin: 0;
+}
+
+/* Comment Form */
+.comment-form
+{
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+}
+
+.comment-input
+{
+    flex: 1;
+    padding: 0.55rem 0.9rem;
+    font-family: var(--font-main);
+    font-size: var(--text-sm);
+    color: var(--text-title);
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    outline: none;
+    transition: var(--theme-transition), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comment-input::placeholder
+{
+    color: var(--text-muted);
+}
+
+.comment-input:focus
+{
+    border-color: var(--btn-primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.btn-send-comment
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    border: none;
+    background-color: var(--btn-primary);
+    color: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+    transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+.btn-send-comment:hover
+{
+    background-color: var(--btn-primary-hover);
+    transform: scale(1.05);
+}
+
+.btn-send-comment:active
+{
+    transform: scale(0.95);
+}
+
+.btn-send-comment:disabled
+{
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.gallery-login-prompt
+{
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    text-align: center;
+    padding: var(--space-xs) 0;
+}
+
+.gallery-login-prompt a
+{
+    color: var(--link-color);
+    font-weight: var(--weight-semibold);
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   PAGINATION & MESSAGES
+   ========================================================================== */
+.gallery-pagination
+{
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-xl);
+}
+
+#btn-load-more
+{
+    min-width: 160px;
+    padding: 0.65rem 1.5rem;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    border-radius: var(--radius-full);
+}
+
+.gallery-msg
+{
+    text-align: center;
+    padding: var(--space-xl) var(--space-md);
+    color: var(--text-muted);
+    font-size: var(--text-base);
+}
+
+.gallery-empty-card
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--space-xl) var(--space-lg);
+    background-color: var(--bg-surface);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-xl);
+    margin: var(--space-xl) auto;
+    max-width: 480px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--theme-transition);
+}
+
+.gallery-empty-card .empty-icon
+{
+    font-size: 3rem;
+    margin-bottom: var(--space-sm);
+    opacity: 0.85;
+}
+
+.gallery-empty-card .empty-title
+{
+    font-size: var(--text-base);
+    color: var(--text-muted);
+    margin-bottom: var(--space-lg);
+}
+
+.btn-empty-action
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 1.4rem;
+    font-family: var(--font-main);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    color: #ffffff;
+    background-color: var(--btn-primary);
+    border: none;
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-empty-action:hover
+{
+    background-color: var(--btn-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+    color: #ffffff;
+}
+
+/* Spinner */
+.spinner
+{
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-left: var(--space-xs);
+}
+
+@keyframes spin
+{
+    to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   CONFIRMATION DIALOG MODAL (Photo Deletion)
+   ========================================================================== */
+.gallery-dialog
+{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    padding: var(--space-lg);
+    max-width: 420px;
+    width: 90%;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    color: var(--text-body);
+    transition: var(--theme-transition);
+}
+
+.gallery-dialog::backdrop
+{
+    background-color: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+}
+
+.gallery-dialog .dialog-header h3
+{
+    font-size: var(--text-lg);
+    font-weight: var(--weight-bold);
+    color: var(--text-title);
+    margin: 0 0 var(--space-xs);
+}
+
+.gallery-dialog .dialog-desc
+{
+    font-size: var(--text-sm);
+    color: var(--text-body);
+    margin-bottom: var(--space-md);
+    line-height: 1.45;
+}
+
+.dialog-preview-container
+{
+    width: 100%;
+    max-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-lg);
+    background: var(--bg-main);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.dialog-del-preview
+{
+    max-width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+}
+
+.dialog-actions
+{
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS (3 cols > 1024px, 2 cols <= 1024px, 1 col <= 640px)
+   ========================================================================== */
+
+/* Tablet: 2 columns */
+@media (max-width: 1024px)
+{
+    #gallery-container
     {
-        flex: 1 1 calc(33.333% - 20px);
-        max-width: calc(33.333% - 20px);
+        max-width: 860px;
+        padding: var(--space-md) var(--space-md) var(--space-xl);
+    }
+
+    .gallery-grid
+    {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-md);
+    }
+}
+
+/* Mobile: 1 column */
+@media (max-width: 640px)
+{
+    #gallery-container
+    {
+        max-width: 520px;
+        padding: var(--space-sm) var(--space-sm) var(--space-lg);
+    }
+
+    .gallery-grid
+    {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+    }
+
+    .gallery-card
+    {
+        border-radius: var(--radius-lg);
+    }
+
+    .gallery-card-header,
+    .gallery-card-actions,
+    .gallery-comments-section
+    {
+        padding-left: var(--space-md);
+        padding-right: var(--space-md);
     }
 }

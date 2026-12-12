@@ -1,8 +1,39 @@
-<?php 
+<?php
 
-require_once dirname(__DIR__) . '/app/core/bootstrap.php';
+ini_set('display_errors', 0);
+ini_set('display_startup_errors', 0);
+error_reporting(E_ALL);
 
-require_once BACKEND . '/core/App.php';
+session_start();
 
-$app = new App();
-$app->run();
+// Load configuration and autoloader
+require_once __DIR__ . '/../app/Core/bootstrap.php';
+
+try
+{
+    Auth::loginWithCookie();
+    
+    $paths = require CORE_PATH . '/routes.php';
+    
+    $router = new Router($paths);
+    $router->dispatch($_SERVER['REQUEST_URI']);
+}
+/* Display the error in a container */
+/* catch (DBException $e)
+{
+
+} */
+/* Display a error page */
+catch (HttpException $e)
+{
+    $error = new HttpController();
+    $error($e);
+}
+/* Others -> Display a 500 error page */
+catch (Throwable $e)
+{
+    $exception = new HttpException(500, $e->getMessage());
+
+    $error = new HttpController();
+    $error($exception);
+}
